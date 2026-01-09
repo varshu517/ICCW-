@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Wash Analytics | Regions</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!-- Mapbox GL JS -->
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.0.1/mapbox-gl.css" rel="stylesheet">
+    <script src="https://api.mapbox.com/mapbox-gl-js/v3.0.1/mapbox-gl.js"></script>
+
+    <style>
+        :root {
+            --primary: #2563EB;
+            --secondary: #3B82F6;
+            --dark: #0F172A;
+            --light: #F8FAFC;
+            --white: #FFFFFF;
+            --gray: #64748B;
+            --success: #10B981;
+            --danger: #EF4444;
+            --radius: 16px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+            --header-h: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            padding-top: var(--header-h);
+        }
+
+        /* --- 1. Responsive Navigation --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-h);
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #E2E8F0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--gray);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--primary);
+        }
+
+        .menu-btn {
+            display: none;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        #map-view {
+            height: calc(100vh - var(--header-h));
+            width: 100%;
+            position: relative;
+        }
+
+        .tour-btn {
+            position: absolute;
+            top: 110px;
+            right: 10px;
+            z-index: 10;
+            background: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .tour-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        #regionMap {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            <i class="ri-dashboard-3-fill"></i>
+            <span>International Centre for Clean Water</span>
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-link">Home</a>
+            <a href="#" class="nav-link">Dashboard</a>
+            <a href="#" class="nav-link active">Regions</a>
+            <a href="#" class="nav-link">Gallery</a>
+            <a href="#" class="nav-link">Contact-us</a>
+        </div>
+    </nav>
+
+    <!-- View 2: Map (Full Width) -->
+    <div id="map-view">
+        <div id="regionMap"></div>
+    </div>
+
+    <script>
+        const mapToken = 'pk.eyJ1IjoidmV0cml2ZWwxMjM0NTY3ODkiLCJhIjoiY21lbnRoYmxzMHZxdTJpczhxZGF0ZW5vMyJ9.ZXMqPsjonVxLIeP-SVpZIw';
+        let map;
+
+        // --- Helper: Load CSV ---
+        async function loadCSV(url) {
+            const text = await (await fetch(url)).text();
+            const lines = text.trim().split(/\r?\n/);
+            const parseLine = (line) => {
+                const result = [];
+                let start = 0;
+                let inQuotes = false;
+                for (let i = 0; i < line.length; i++) {
+                    if (line[i] === '"') inQuotes = !inQuotes;
+                    else if (line[i] === ',' && !inQuotes) {
+                        result.push(line.substring(start, i));
+                        start = i + 1;
+                    }
+                }
+                result.push(line.substring(start));
+                return result.map(c => c.replace(/^"|"$/g, '').trim());
+            };
+            const headers = parseLine(lines[0]);
+            return lines.slice(1).map(line => {
+                const cells = parseLine(line);
+                const obj = {};
+                headers.forEach((h, i) => obj[h] = (cells[i] ?? "").trim());
+                return obj;
+            });
+        }
+
+        // Initialize Map
+        mapboxgl.accessToken = mapToken;
+        map = new mapboxgl.Map({
+            container: 'regionMap',
+            style: 'mapbox://styles/mapbox/satellite-streets-v12',
+            center: [78.9629, 20.5937], // Center of India
+            zoom: 4,
+            projection: 'mercator'
+        });
+        map.addControl(new mapboxgl.NavigationControl());
+
+        // Load Data and Add Layer
+        map.on('load', async () => {
+            try {
+                const rows = await loadCSV("./vehicle_wash_data.csv");
+
+                const features = rows
+                    .filter(r => r.Latitude && r.Longitude)
+                    .map(r => ({
+                        type: 'Feature',
+                        geometry: {
+                            type: 'Point',
+                            coordinates: [parseFloat(r.Longitude), parseFloat(r.Latitude)]
+                        },
+                        properties: {
+                            city: r.City,
+                            ownership: r["Ownership Type"],
+                            waterSource: r["Primary Source of Water"]
+                        }
+                    }));
+
+                const geojson = {
+                    type: 'FeatureCollection',
+                    features: features
+                };
+
+                map.addSource('centers', {
+                    type: 'geojson',
+                    data: geojson
+                    // Clustering disabled
+                });
+
+                // Points Layer
+                map.addLayer({
+                    id: 'unclustered-point',
+                    type: 'circle',
+                    source: 'centers',
+                    paint: {
+                        'circle-color': [
+                        'match',
+                        ['get', 'city'],
+                        'Mumbai', '#ff7f0e',
+                        'Chennai', '#808000',
+                        'Hyderabad',  '#008000',
+                        'Jaipur', '#87CEEB',
+                        'Bengaluru', '#FF00FF',
+                        'Tirupati', '#00FF00',
+                        'Viluppuram', '#FF0000',
+                        'Bhubaneshwar', '#DAA520',
+                        '#9467bd' // fallback 
+                        ]
+,
+                        'circle-radius': 8,
+                        'circle-stroke-width': 1,
+                        'circle-stroke-color': '#fff'
+                    }
+                });
+
+                // Popups
+                map.on('click', 'unclustered-point', (e) => {
+                    const coordinates = e.features[0].geometry.coordinates.slice();
+                    const props = e.features[0].properties;
+
+                    while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
+                        coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
+                    }
+
+                    new mapboxgl.Popup()
+                        .setLngLat(coordinates)
+                        .setHTML(`
+                            <div style="font-family: 'Outfit', sans-serif; padding: 5px;">
+                                <div style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">${props.city} Wash Center</div>
+                                <div style="font-size: 12px; color: #555;">Type: ${props.ownership}</div>
+                                <div style="font-size: 12px; color: #555;">Water: ${props.waterSource}</div>
+                            </div>
+                        `)
+                        .addTo(map);
+                });
+
+                // --- City Tour Logic ---
+                let cities = {};
+                rows.forEach(r => {
+                    if (r.City && r.Latitude && r.Longitude) {
+                        if (!cities[r.City]) cities[r.City] = { latSum: 0, lngSum: 0, count: 0 };
+                        cities[r.City].latSum += parseFloat(r.Latitude);
+                        cities[r.City].lngSum += parseFloat(r.Longitude);
+                        cities[r.City].count++;
+                    }
+                });
+
+                const tourDestinations = Object.keys(cities).map(c => ({
+                    name: c,
+                    center: [cities[c].lngSum / cities[c].count, cities[c].latSum / cities[c].count],
+                    zoom: 10
+                }));
+
+                let tourIndex = 0;
+                let isTouring = false;
+
+                // Create Tour Button
+                const btn = document.createElement('button');
+                btn.innerHTML = '<i class="ri-flight-takeoff-line"></i> Start Tour';
+                btn.className = 'tour-btn';
+                btn.onclick = () => {
+                    if (isTouring) {
+                        isTouring = false;
+                        btn.innerHTML = '<i class="ri-flight-takeoff-line"></i> Start Tour';
+                        return;
+                    }
+                    isTouring = true;
+                    btn.innerHTML = '<i class="ri-stop-circle-line"></i> Stop Tour';
+                    tourNext();
+                };
+                document.body.appendChild(btn);
+
+                function tourNext() {
+                    if (!isTouring) return;
+
+                    if (tourIndex >= tourDestinations.length) {
+                        tourIndex = 0; // Infinite Loop
+                    }
+
+                    const dest = tourDestinations[tourIndex];
+
+                    // Fly to City
+                    map.flyTo({
+                        center: dest.center,
+                        zoom: dest.zoom,
+                        essential: true,
+                        speed: 0.6, // Slightly slower for relaxed viewing
+                        curve: 1.2
+                    });
+
+                    // Wait and move to next
+                    map.once('moveend', () => {
+                        if (!isTouring) return;
+                        setTimeout(() => {
+                            tourIndex++;
+                            tourNext();
+                        }, 2500);
+                    });
+                }
+
+            } catch (err) {
+                console.error("Failed to load map data:", err);
+            }
+        });
+    </script>
+</body>
+
+</html>

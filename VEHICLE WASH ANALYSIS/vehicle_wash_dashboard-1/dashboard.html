@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Wash Analytics | 2024 Report</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/modules/sunburst.js"></script>
+    <script src="https://code.highcharts.com/modules/exporting.js"></script>
+    <script src="https://code.highcharts.com/modules/accessibility.js"></script>
+
+    <style>
+        :root {
+            --primary: #2563EB;
+            --secondary: #3B82F6;
+            --dark: #0F172A;
+            --light: #F8FAFC;
+            --white: #FFFFFF;
+            --gray: #64748B;
+            --success: #10B981;
+            --danger: #EF4444;
+            --radius: 16px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+            --header-h: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            padding-top: var(--header-h);
+        }
+
+        /* --- 1. Responsive Navigation --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-h);
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #E2E8F0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--gray);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--primary);
+        }
+
+        .menu-btn {
+            display: none;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        /* Mobile Menu */
+        .mobile-nav {
+            position: fixed;
+            top: var(--header-h);
+            left: 0;
+            right: 0;
+            background: var(--white);
+            padding: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-150%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .mobile-nav.open {
+            transform: translateY(0);
+        }
+
+        /* --- 2. Animations --- */
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-enter {
+            opacity: 0;
+            animation: slideUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        .delay-4 {
+            animation-delay: 0.4s;
+        }
+
+        .delay-5 {
+            animation-delay: 0.5s;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header-section {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            grid-auto-rows: minmax(140px, auto);
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid #F1F5F9;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-label {
+            font-size: 0.85rem;
+            color: var(--gray);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-top: 5px;
+        }
+
+        .card-sub {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-top: auto;
+        }
+
+        .icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #EFF6FF;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        /* --- Ticker Box --- */
+        .ticker-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .ticker-item {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid #F1F5F9;
+            text-align: center;
+        }
+
+        .ticker-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .ticker-value {
+            color: var(--primary);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        /* --- Grid Spans --- */
+        .span-1 {
+            grid-column: span 1;
+        }
+
+        .span-2 {
+            grid-column: span 2;
+        }
+
+        .span-3 {
+            grid-column: span 3;
+        }
+
+        .span-4 {
+            grid-column: span 4;
+        }
+
+        /* Removed row-2 class as it causes layout issues with explicit heights */
+
+        /* Position Highcharts menu button to corner */
+        .highcharts-menu-button,
+        button.highcharts-menu-button,
+        g.highcharts-menu-button,
+        svg.highcharts-menu-button {
+            position: absolute !important;
+            top: 8px !important;
+            right: 8px !important;
+            z-index: 1000 !important;
+        }
+
+        /* Target menu icons within charts */
+        .span-3 {
+            position: relative;
+            overflow: visible;
+        }
+
+        .span-3 .highcharts-menu-button {
+            position: absolute !important;
+            top: 8px !important;
+            right: 8px !important;
+            z-index: 1000 !important;
+        }
+
+        /* Ensure span-2 cards also allow menu placement (Row-3 left will become span-2) */
+        .span-2 {
+            position: relative;
+            overflow: visible;
+        }
+
+        .span-2 .highcharts-menu-button,
+        .span-2 button.highcharts-menu-button,
+        .span-2 g.highcharts-menu-button,
+        .span-2 svg.highcharts-menu-button {
+            position: absolute !important;
+            top: 8px !important;
+            right: 8px !important;
+            z-index: 1000 !important;
+        }
+
+        /* --- Responsive Queries --- */
+        @media (max-width: 1024px) {
+            .bento-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .span-1,
+            .span-3 {
+                grid-column: span 1;
+            }
+
+            .span-2,
+            .span-4 {
+                grid-column: span 2;
+            }
+
+            .span-3 {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .header-section {
+                flex-direction: column;
+                alignItems: flex-start;
+                gap: 1rem;
+            }
+
+            .bento-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .span-1,
+            .span-2,
+            .span-3,
+            .span-4 {
+                grid-column: span 1;
+            }
+
+            .card {
+                padding: 1.25rem;
+            }
+
+            .card-value {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            <i class="ri-dashboard-3-fill"></i>
+            <span>International Centre for Clean Water</span>
+        </div>
+         <div class="nav-links">
+            <a href="./index.html" class="nav-link ">Home</a>
+            <a href="./dashboard.html" class="nav-link active">Dashboard</a>
+            <a href="regions.html" class="nav-link">Regions</a>
+            <a href="#" class="nav-link">Gallery</a>
+            <a href="#" class="nav-link">Contact-us</a>
+        </div>
+        <button class="menu-btn" onclick="toggleMenu()">
+            <i class="ri-menu-4-line"></i>
+        </button>
+    </nav>
+    <div class="mobile-nav" id="mobileMenu">
+        <a href="#" class="nav-link">Overview</a>
+        <a href="#" class="nav-link">Regions</a>
+        <a href="#" class="nav-link">Water Impact</a>
+        <a href="#" class="nav-link">About Data</a>
+    </div>
+
+    <div class="container">
+
+        <div class="header-section animate-enter delay-1">
+            <div>
+                <h1 style="font-size: 1.75rem; font-weight: 700; margin-bottom: 5px;">Overview</h1>
+                <p style="color: var(--gray);">Analysis of 607 vehicle wash centers across India</p>
+            </div>
+            <div>
+                <button
+                    style="padding: 10px 20px; background: var(--dark); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500;">
+                    <i class="ri-download-cloud-line" style="margin-right: 5px;"></i> Export Report
+                </button>
+            </div>
+        </div>
+
+        <div class="ticker-grid animate-enter delay-1">
+            <div class="ticker-item">
+                <div class="ticker-label">Total Centers Surveyed</div>
+                <div class="ticker-value" id="t-centers">0</div>
+            </div>
+            <div class="ticker-item">
+                <div class="ticker-label">Est. Daily Water (L)</div>
+                <div class="ticker-value" id="t-water">0</div>
+            </div>
+            <div class="ticker-item">
+                <div class="ticker-label">Total Cities</div>
+                <div class="ticker-value" id="t-cities">0</div>
+            </div>
+            <div class="ticker-item">
+                <div class="ticker-label">Avg. Washes/Day</div>
+                <div class="ticker-value" id="t-washes">0</div>
+            </div>
+        </div>
+
+        <div class="bento-grid">
+
+            <!-- Row 1: Demographics (Pies) & basic distro -->
+            <div class="card span-1 animate-enter delay-1">
+                <div id="c1" style="width: 100%; height: 450px;"></div>
+            </div>
+            <div class="card span-1 animate-enter delay-2">
+                <div id="c2" style="width: 100%; height: 450px;"></div>
+            </div>
+            <div class="card span-2 animate-enter delay-3">
+                <div id="c3" style="width: 100%; height: 450px;"></div>
+            </div>
+
+            <!-- Row 2: Methods & Vehicles -->
+            <div class="card span-2 animate-enter delay-4">
+                <div id="c4" style="width: 100%; height: 500px;"></div>
+            </div>
+            <div class="card span-2 animate-enter delay-5">
+                <div id="c5" style="width: 100%; height: 500px;"></div>
+            </div>
+
+            <!-- Row 3: Vehicle Type Pie & Sunburst (make both cards larger for readability) -->
+            <div class="card span-2 animate-enter delay-1" style="display: flex; align-items: center; justify-content: center; position: relative; height: 640px; overflow: visible;">
+                <div id="c6" style="width: 90%; height: 580px; max-width: 720px;"></div>
+            </div>
+            <div class="card span-2 animate-enter delay-2" style="display: flex; align-items: center; justify-content: center; position: relative; height: 640px; overflow: visible;">
+                <div id="c7" style="width: 90%; height: 580px; max-width: 720px;"></div>
+            </div>
+
+            <!-- Row 4: Equipment & Water Source -->
+            <div class="card span-1 animate-enter delay-3">
+                <div id="c8" style="width: 100%; height: 450px;"></div>
+            </div>
+            <div class="card span-1 animate-enter delay-4">
+                <div id="c9" style="width: 100%; height: 450px;"></div>
+            </div>
+            <div class="card span-2 animate-enter delay-5">
+                <div id="c10" style="width: 100%; height: 450px;"></div>
+            </div>
+
+            <!-- Row 5: Washes Analysis -->
+            <div class="card span-2 animate-enter delay-1">
+                <div id="c11" style="width: 100%; height: 450px;"></div>
+            </div>
+            <div class="card span-2 animate-enter delay-2">
+                <div id="c12" style="width: 100%; height: 450px;"></div>
+            </div>
+
+            <!-- Row 6: Water Usage -->
+            <div class="card span-2 animate-enter delay-3">
+                <div id="c13" style="width: 100%; height: 550px;"></div>
+            </div>
+            <div class="card span-2 animate-enter delay-4">
+                <div id="c14" style="width: 100%; height: 550px;"></div>
+            </div>
+
+            <!-- Row 7: Disposal & Treatment -->
+            <div class="card span-1 animate-enter delay-5">
+                <div id="c15" style="width: 100%; height: 450px;"></div>
+            </div>
+            <div class="card span-1 animate-enter delay-1">
+                <div id="c16" style="width: 100%; height: 450px;"></div>
+            </div>
+            <div class="card span-2 animate-enter delay-2">
+                <div id="c17" style="width: 100%; height: 450px;"></div>
+            </div>
+
+        </div> <!-- End bento-grid -->
+
+    </div> <!-- End container -->
+
+    <script>
+
+        function toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('open');
+          }
+
+
+        Highcharts.setOptions({
+            chart: {
+                style: { fontFamily: 'Outfit, sans-serif' },
+                backgroundColor: 'transparent',
+                animation: {
+                    duration: 1000,
+                    easing: 'easeOutBounce'
+                }
+            },
+            credits: { enabled: false },
+            title: { text: '' },
+            plotOptions: {
+                series: {
+                    animation: {
+                        duration: 1000
+                    },
+                    dataLabels: {
+                        style: { fontSize: '11px', fontWeight: '500', textOutline: '1px contrast' }
+                    }
+                },
+                pie: { 
+                    allowPointSelect: true,
+                    cursor: 'pointer',
+                    dataLabels: {
+                        enabled: true,
+                        distance: 25,
+                        style: { fontSize: '11px', textOutline: 'none' },
+                        softConnector: true
+                    },
+                    size: '75%'
+                }
+            }
+        });
+
+        async function loadCSV(url) {
+            const text = await (await fetch(url)).text();
+            const lines = text.trim().split(/\r?\n/);
+
+            const parseLine = (line) => {
+                const result = [];
+                let start = 0;
+                let inQuotes = false;
+                for (let i = 0; i < line.length; i++) { 
+                    if (line[i] === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (line[i] === ',' && !inQuotes) {
+                        result.push(line.substring(start, i));
+                        start = i + 1;
+                    }
+                }
+                result.push(line.substring(start));
+                return result.map(c => c.replace(/^"|"$/g, '').trim());
+            };
+
+            const headers = parseLine(lines[0]);
+            return lines.slice(1).map(line => {
+                const cells = parseLine(line);
+                const obj = {};
+                headers.forEach((h, i) => obj[h] = (cells[i] ?? "").trim());
+                return obj;
+            });
+        }
+
+        const toNum = (v) => {
+            const x = Number(String(v ?? "").trim());
+            return Number.isFinite(x) ? x : null;
+        };
+
+        function countBy(rows, keyFn) {
+            const m = new Map();
+            for (const r of rows) {
+                const k = keyFn(r);
+                if (k == null || k === "") continue;
+                m.set(k, (m.get(k) || 0) + 1);
+            }
+            return m;
+        }
+
+        function countBy2(rows, k1Fn, k2Fn, { dropNullK2 = true } = {}) {
+            const m = new Map();
+            for (const r of rows) {
+                const k1 = k1Fn(r);
+                const k2 = k2Fn(r);
+                if (k1 == null || k1 === "") continue;
+                if (dropNullK2 && (k2 == null || k2 === "")) continue;
+
+                if (!m.has(k1)) m.set(k1, new Map());
+                const inner = m.get(k1);
+                inner.set(k2, (inner.get(k2) || 0) + 1);
+            }
+            return m;
+        }
+
+        function uniqueFromMap2(m2) {
+            const s = new Set();
+            for (const inner of m2.values()) for (const k of inner.keys()) s.add(k);
+            return [...s];
+        }
+
+        function sumInner(innerMap) {
+            let t = 0;
+            for (const v of innerMap.values()) t += v;
+            return t;
+        }
+
+        function mapToPieData(m, labelMap) {
+            const entries = [...m.entries()];
+            const total = entries.reduce((a, [, v]) => a + v, 0);
+            return entries.map(([name, y]) => ({
+                name: labelMap?.[name] ?? name,
+                y,
+            }));
+        }
+        // --------------------------------------------------------
+        // Chart Functions
+        // --------------------------------------------------------
+
+        // 1) Pie: City distribution
+        function pieCity(rows, renderTo) {
+            const m = countBy(rows, r => r["City"]);
+            Highcharts.chart(renderTo, {
+                chart: { type: "pie" },
+                title: { text: "City distribution" },
+                plotOptions: {
+                    pie: {
+                        dataLabels: {
+                            enabled: true,
+                            formatter: function () {
+                                return `${this.point.name}: ${this.y} (${this.percentage.toFixed(1)}%)`;
+                            }
+                        }
+                    }
+                },
+                series: [{
+                    name: "Centres",
+                    data: mapToPieData(m)
+                }]
+            });
+        }
+
+        // 2) Pie: Ownership Type distribution
+        function pieOwnership(rows, renderTo) {
+            const m = countBy(rows, r => r["Ownership Type"]);
+            Highcharts.chart(renderTo, {
+                chart: { type: "pie" },
+                title: { text: "Ownership Type distribution" },
+                plotOptions: { pie: { dataLabels: { enabled: true, format: "{point.name}: {point.y} ({point.percentage:.1f}%)" } } },
+                series: [{ name: "Centres", data: mapToPieData(m) }]
+            });
+        }
+
+        // 3) Stacked column: Ownership Type by City
+        function stackedOwnershipByCity(rows, renderTo) {
+            const m = countBy2(rows, r => r["City"], r => r["Ownership Type"]);
+            let cities = [...m.keys()];
+
+            const types = uniqueFromMap2(m);
+            const typeTotals = new Map(types.map(t => [t, 0]));
+            for (const inner of m.values()) {
+                for (const t of types) typeTotals.set(t, typeTotals.get(t) + (inner.get(t) || 0));
+            }
+            const stackKeys = [...types].sort((a, b) => typeTotals.get(b) - typeTotals.get(a));
+
+            cities.sort((a, b) => sumInner(m.get(b)) - sumInner(m.get(a)));
+
+            const series = stackKeys.map(type => ({
+                name: type,
+                data: cities.map(city => (m.get(city)?.get(type) || 0))
+            }));
+
+            Highcharts.chart(renderTo, {
+                chart: { type: "column" },
+                title: { text: "Ownership Type by City" },
+                xAxis: { categories: cities },
+                yAxis: { min: 0, title: { text: "Count" } },
+                plotOptions: { column: { stacking: "normal" } },
+                series
+            });
+        }
+
+        // 4) Grouped + stacked columns: Method of Washing by City
+        function groupedStackedMethodByCity(rows, renderTo) {
+            const m2 = countBy2(rows, r => r["City"], r => r["Method of Washing 2-Wheeler"]);
+            const m4 = countBy2(rows, r => r["City"], r => r["Method of Washing for 4-Wheeler"]);
+
+            const cities = [...new Set([...m2.keys(), ...m4.keys()])];
+            const methods = [...new Set([...uniqueFromMap2(m2), ...uniqueFromMap2(m4)])];
+
+            const totals = new Map(methods.map(k => [k, 0]));
+            for (const c of cities) {
+                const a = m2.get(c) || new Map();
+                const b = m4.get(c) || new Map();
+                for (const meth of methods) {
+                    totals.set(meth, totals.get(meth) + (a.get(meth) || 0) + (b.get(meth) || 0));
+                }
+            }
+            const methodOrder = [...methods].sort((x, y) => totals.get(y) - totals.get(x));
+
+            const sortedCities = [...cities].sort((c1, c2) => {
+                const t1 = sumInner(m2.get(c1) || new Map()) + sumInner(m4.get(c1) || new Map());
+                const t2 = sumInner(m2.get(c2) || new Map()) + sumInner(m4.get(c2) || new Map());
+                return t2 - t1;
+            });
+
+            const methodColor = {
+                "Automated Tunnel": undefined,
+                "Dry Wash": undefined,
+                "Manual": undefined,
+                "Pressure Jet": undefined
+            };
+
+            const series = [];
+            for (const meth of methodOrder) {
+                series.push({
+                    name: `${meth} (2W)`,
+                    stack: "2W",
+                    color: methodColor[meth],
+                    data: sortedCities.map(c => (m2.get(c)?.get(meth) || 0))
+                });
+                series.push({
+                    name: `${meth} (4W)`,
+                    stack: "4W",
+                    color: methodColor[meth],
+                    data: sortedCities.map(c => (m4.get(c)?.get(meth) || 0))
+                });
+            }
+
+            Highcharts.chart(renderTo, {
+                chart: { type: "column" },
+                title: { text: "Method of Washing by City (2W vs 4W)" },
+                xAxis: { categories: sortedCities },
+                yAxis: { min: 0, title: { text: "Count" } },
+                plotOptions: { column: { stacking: "normal" } },
+                series
+            });
+        }
+
+        // 5) Grouped columns: Type of Vehicles Washed by City
+        function groupedVehicleTypeByCity(rows, renderTo) {
+            const m = countBy2(rows, r => r["City"], r => r["Type of Vehicles Washed"]);
+            let cities = [...m.keys()];
+            const types = uniqueFromMap2(m);
+
+            cities.sort((a, b) => sumInner(m.get(b)) - sumInner(m.get(a)));
+
+            const series = types.map(t => ({
+                name: t,
+                data: cities.map(c => (m.get(c)?.get(t) || 0))
+            }));
+
+            Highcharts.chart(renderTo, {
+                chart: { type: "column" },
+                title: { text: "Type of Vehicles Washed by City" },
+                xAxis: { categories: cities },
+                yAxis: { min: 0, title: { text: "Count" } },
+                plotOptions: { column: { grouping: true } },
+                series
+            });
+        }
+
+        // 6) Pie: Type of Vehicles Washed (overall)
+        function pieVehicleTypeOverall(rows, renderTo) {
+            const labelMap = {
+                "Two-Wheelers": "Two-Wheeler Centres",
+                "Four-Wheelers": "Four-Wheeler Centres",
+                "Two-Wheelers, Four-Wheelers": "Both (2 & 4 Wheeler Centres)"
+            };
+            const m = countBy(rows, r => r["Type of Vehicles Washed"]);
+
+            Highcharts.chart(renderTo, {
+                chart: { type: "pie" },
+                title: { text: "Type of Vehicles Washed (Overall)" },
+                plotOptions: { pie: { dataLabels: { enabled: true, format: "{point.name}: {point.y} ({point.percentage:.1f}%)" } } },
+                series: [{ name: "Centres", data: mapToPieData(m, labelMap) }]
+            });
+        }
+
+        // 7) Sunburst: Equipment used by City
+        function sunburstEquipmentByCity(rows, renderTo) {
+            // Manual aggregation for multi-value support
+            const m = new Map();
+            for (const r of rows) {
+                const city = r["City"];
+                const rawEq = r["Type of Equipment Used"];
+                if (!city || !rawEq) continue;
+
+                // Split multi-values by comma
+                const fps = rawEq.split(",").map(s => s.trim()).filter(s => s);
+
+                if (!m.has(city)) m.set(city, new Map());
+                const inner = m.get(city);
+                for (const eq of fps) {
+                    inner.set(eq, (inner.get(eq) || 0) + 1);
+                }
+            }
+
+            const cities = [...m.keys()];
+
+            const equipmentColor = {
+                "Pressure Guns": "#2b908f",
+                "Buckets": "#90ee7e",
+                "Conveyor/No-touch": "#f45b5b",
+                "Hoses": "#7798BF",
+                "Automated Tunnel": "#aaeeee",
+                "Manual": "#ff0066",
+                "Dry wash": "#df5353"
+            };
+
+            const data = [{ id: "root", parent: "", name: "All" }];
+
+            for (const city of cities) {
+                data.push({ id: `city:${city}`, parent: "root", name: city });
+                const inner = m.get(city);
+                for (const eq of inner.keys()) {
+                    data.push({
+                        id: `eq:${city}:${eq}`,
+                        parent: `city:${city}`,
+                        name: eq,
+                        value: inner.get(eq),
+                        color: equipmentColor[eq] || "#cccccc"
+                    });
+                }
+            }
+
+            Highcharts.chart(renderTo, {
+                chart: { height: "100%" },
+                title: { text: "Equipment used by City" },
+                series: [{
+                    type: "sunburst",
+                    data: data,
+                    size: '85%',
+                    allowDrillToNode: true,
+                    cursor: "pointer",
+                    dataLabels: {
+                        format: "{point.name}",
+                        filter: { property: "innerArcLength", operator: ">", value: 16 },
+                        style: { textOutline: "none" }
+                    },
+                    levels: [
+                        { level: 1, levelIsConstant: false, dataLabels: { rotationMode: 'parallel' } },
+                        { level: 2, colorByPoint: true },
+                        { level: 3, colorVariation: { key: "brightness", to: -0.5 } }
+                    ]
+                }],
+                tooltip: { pointFormat: "<b>{point.name}</b>: {point.value}" }
+            });
+        }
+
+        // 8) Bar/Column: Equipment used (overall)
+        function columnEquipmentOverall(rows, renderTo) {
+            const m = countBy(rows, r => r["Type of Equipment Used"]);
+            const entries = [...m.entries()].sort((a, b) => b[1] - a[1]);
+            const categories = entries.map(([k]) => k);
+            const data = entries.map(([, v]) => v);
+
+            Highcharts.chart(renderTo, {
+                chart: { type: "column" },
+                title: { text: "Equipment used (Overall)" },
+                xAxis: { categories },
+                yAxis: { min: 0, title: { text: "Count" } },
+                series: [{ name: "Count", data }]
+            });
+        }
+
+        // 10) Column: Primary Source of Water (overall)
+        function columnPrimaryWaterOverall(rows, renderTo) {
+            const m = countBy(rows, r => r["Primary Source of Water"]);
+            const entries = [...m.entries()].sort((a, b) => b[1] - a[1]);
+
+            Highcharts.chart(renderTo, {
+                chart: { type: "column" },
+                title: { text: "Primary Source of Water (Overall)" },
+                xAxis: { categories: entries.map(e => e[0]) },
+                yAxis: { min: 0, title: { text: "Count" } },
+                series: [{ name: "Count", data: entries.map(e => e[1]) }]
+            });
+        }
+
+        // 11) Grouped columns: Primary Source of Water by City
+        function groupedPrimaryWaterByCity(rows, renderTo) {
+            const m = countBy2(rows, r => r["City"], r => r["Primary Source of Water"]);
+            const cities = [...m.keys()];
+            const sources = uniqueFromMap2(m);
+
+            const series = sources.map(src => ({
+                name: src,
+                data: cities.map(c => (m.get(c)?.get(src) || 0)),
+                dataLabels: {
+                    enabled: true,
+                    formatter: function () { return this.y > 0 ? this.y : ""; }
+                }
+            }));
+
+            Highcharts.chart(renderTo, {
+                chart: { type: "column" },
+                title: { text: "Primary Source of Water by City (Grouped)" },
+                xAxis: { categories: cities },
+                yAxis: { min: 0, title: { text: "Count" } },
+                plotOptions: { series: { dataLabels: { enabled: false } } },
+                series
+            });
+        }
+
+        // 13) Horizontal grouped bars: Total average washes per day by city
+        function barTotalAvgWashesByCity(rows, renderTo) {
+            const byCity = new Map();
+            for (const r of rows) {
+                const city = r["City"];
+                if (!city) continue;
+                const a2 = toNum(r["Average Number of Vehicles Washed per Day - 2 Wheeler"]) ?? 0;
+                const a4 = toNum(r["Average Number of Vehicles Washed per Day - 4 Wheeler"]) ?? 0;
+                if (!byCity.has(city)) byCity.set(city, { city, two: 0, four: 0 });
+                const o = byCity.get(city);
+                o.two += a2;
+                o.four += a4;
+            }
+            let arr = [...byCity.values()].map(o => ({ ...o, total: o.two + o.four }));
+            arr.sort((a, b) => b.total - a.total);
+
+            Highcharts.chart(renderTo, {
+                chart: { type: "bar" },
+                title: { text: "Total Average Washes/Day by City (2W vs 4W)" },
+                xAxis: { categories: arr.map(o => o.city) },
+                yAxis: { min: 0, title: { text: "Total average washes/day" } },
+                series: [
+                    { name: "2-Wheeler", data: arr.map(o => o.two) },
+                    { name: "4-Wheeler", data: arr.map(o => o.four) }
+                ]
+            });
+        }
+
+        // 14) Grouped columns: Mean washes per day per center
+        function columnMeanWashesExcludeZeros(rows, renderTo) {
+            const acc = new Map();
+            for (const r of rows) {
+                const city = r["City"];
+                if (!city) continue;
+                const a2 = toNum(r["Average Number of Vehicles Washed per Day - 2 Wheeler"]) ?? 0;
+                const a4 = toNum(r["Average Number of Vehicles Washed per Day - 4 Wheeler"]) ?? 0;
+                if (a2 === 0 && a4 === 0) continue;
+
+                if (!acc.has(city)) acc.set(city, { city, sum2: 0, sum4: 0, n: 0 });
+                const o = acc.get(city);
+                o.sum2 += a2;
+                o.sum4 += a4;
+                o.n += 1;
+            }
+            let arr = [...acc.values()].map(o => ({
+                city: o.city,
+                mean2: o.n ? o.sum2 / o.n : 0,
+                mean4: o.n ? o.sum4 / o.n : 0,
+            }));
+            arr = arr.map(o => ({ ...o, total: o.mean2 + o.mean4 })).sort((a, b) => b.total - a.total);
+
+            Highcharts.chart(renderTo, {
+                chart: { type: "column" },
+                title: { text: "Avg Washes/Day per Centre (excluding both=0)" },
+                xAxis: { categories: arr.map(o => o.city) },
+                yAxis: { min: 0, title: { text: "Mean washes/day" } },
+                series: [
+                    { name: "2-Wheeler (mean)", data: arr.map(o => o.mean2) },
+                    { name: "4-Wheeler (mean)", data: arr.map(o => o.mean4) }
+                ]
+            });
+        }
+
+        // 15) Diverging horizontal bars: Avg water used per vehicle by City
+        function divergingAvgWaterByCity(rows, renderTo) {
+            const acc = new Map();
+            for (const r of rows) {
+                const city = r["City"];
+                if (!city) continue;
+
+                const w2 = toNum(r["Estimated Water Used Per 2-Wheeler(L)"]);
+                const w4 = toNum(r["Estimated Water Used Per 4-Wheeler(L)"]);
+
+                if (!acc.has(city)) acc.set(city, { city, s2: 0, c2: 0, s4: 0, c4: 0 });
+                const o = acc.get(city);
+                if (w2 != null) { o.s2 += w2; o.c2 += 1; }
+                if (w4 != null) { o.s4 += w4; o.c4 += 1; }
+            }
+
+            let arr = [...acc.values()].map(o => {
+                const m2 = o.c2 ? o.s2 / o.c2 : 0;
+                const m4 = o.c4 ? o.s4 / o.c4 : 0;
+                return { city: o.city, mean2: m2, mean4: m4, total: m2 + m4 };
+            });
+
+            arr.sort((a, b) => a.total - b.total);
+
+            Highcharts.chart(renderTo, {
+                chart: { type: "bar" },
+                title: { text: "Avg Water Used per Vehicle by City (2W vs 4W)" },
+                xAxis: { categories: arr.map(o => o.city) },
+                yAxis: {
+                    title: { text: "Litres" },
+                    labels: { formatter: function () { return Math.abs(this.value); } }
+                },
+                plotOptions: { series: { stacking: "normal" } },
+                tooltip: {
+                    formatter: function () {
+                        return `<b>${this.key}</b><br/>${this.series.name}: ${Math.abs(this.y).toFixed(1)} L`;
+                    }
+                },
+                series: [
+                    { name: "2-Wheeler (avg)", data: arr.map(o => -o.mean2) },
+                    { name: "4-Wheeler (avg)", data: arr.map(o => o.mean4) }
+                ]
+            });
+        }
+
+        // 16) Grouped columns: Total Water Used per Day by City
+        function columnTotalWaterPerDayByCity(rows, renderTo) {
+            const byCity = new Map();
+            for (const r of rows) {
+                const city = r["City"];
+                if (!city) continue;
+
+                const avg2 = toNum(r["Average Number of Vehicles Washed per Day - 2 Wheeler"]);
+                const avg4 = toNum(r["Average Number of Vehicles Washed per Day - 4 Wheeler"]);
+                const w2 = toNum(r["Estimated Water Used Per 2-Wheeler(L)"]);
+                const w4 = toNum(r["Estimated Water Used Per 4-Wheeler(L)"]);
+
+                const t2 = (avg2 != null && w2 != null) ? avg2 * w2 : 0;
+                const t4 = (avg4 != null && w4 != null) ? avg4 * w4 : 0;
+
+                if (!byCity.has(city)) byCity.set(city, { city, two: 0, four: 0 });
+                const o = byCity.get(city);
+                o.two += t2;
+                o.four += t4;
+            }
+
+            let arr = [...byCity.values()].map(o => ({ ...o, overall: o.two + o.four }));
+            arr.sort((a, b) => b.overall - a.overall);
+
+            Highcharts.chart(renderTo, {
+                chart: { type: "column" },
+                title: { text: "Total Water Used per Day by City" },
+                xAxis: { categories: arr.map(o => o.city) },
+                yAxis: { min: 0, title: { text: "Litres/day" } },
+                series: [
+                    { name: "2-Wheeler total", data: arr.map(o => o.two) },
+                    { name: "4-Wheeler total", data: arr.map(o => o.four) },
+                    { name: "Overall", data: arr.map(o => o.overall) }
+                ]
+            });
+        }
+
+        // 17) Column: Wastewater disposal method (overall)
+        function columnDisposalOverall(rows, renderTo) {
+            const m = new Map();
+            for (const r of rows) {
+                let k = r["How is wastewater/effluent disposed?"];
+                if (!k) k = "Not Specified";
+                m.set(k, (m.get(k) || 0) + 1);
+            }
+            const entries = [...m.entries()].sort((a, b) => b[1] - a[1]);
+
+            Highcharts.chart(renderTo, {
+                chart: { type: "column" },
+                title: { text: "Wastewater disposal method (Overall)" },
+                xAxis: { categories: entries.map(e => e[0]) },
+                yAxis: { min: 0, title: { text: "Count" } },
+                series: [{ name: "Count", data: entries.map(e => e[1]) }]
+            });
+        }
+
+        // 19) Donut: Is treatment done before discharge?
+        function donutTreatmentDone(rows, renderTo) {
+            const m = new Map();
+            for (const r of rows) {
+                let k = r["Is any treatment done before discharge?"];
+                if (!k) k = "Not Specified";
+                m.set(k, (m.get(k) || 0) + 1);
+            }
+
+            Highcharts.chart(renderTo, {
+                chart: { type: "pie" },
+                title: { text: "Treatment done before discharge?" },
+                plotOptions: {
+                    pie: {
+                        innerSize: "55%",
+                        dataLabels: {
+                            enabled: true,
+                            formatter: function () {
+                                return `${this.point.name}: ${this.y} (${this.percentage.toFixed(1)}%)`;
+                            }
+                        }
+                    }
+                },
+                series: [{ name: "Count", data: mapToPieData(m) }]
+            });
+        }
+
+        // 20) Horizontal stacked bars: Type of treatment used by City
+        function barhStackedTreatmentTypeByCity(rows, renderTo) {
+            const m = countBy2(rows, r => r["City"], r => r["Type of treatment used (if any)"]);
+            let cities = [...m.keys()];
+            const types = uniqueFromMap2(m);
+
+            cities.sort((a, b) => sumInner(m.get(b)) - sumInner(m.get(a)));
+
+            const series = types.map(t => ({
+                name: t,
+                data: cities.map(c => (m.get(c)?.get(t) || 0))
+            }));
+
+            Highcharts.chart(renderTo, {
+                chart: { type: "bar" },
+                title: { text: "Type of Treatment used by City" },
+                xAxis: { categories: cities },
+                yAxis: { min: 0, title: { text: "Count" } },
+                plotOptions: { series: { stacking: "normal" } },
+                series
+            });
+        }
+
+        // --------------------------------------------------------
+
+
+
+        function renderTickers(rows) {
+            // 1. Total Centers
+            const totalCenters = rows.length;
+
+            // 2. Est. Daily Water (Sum)
+            // Column: "Total Water Consumption per Day (L)"
+            const totalWater = rows.reduce((acc, r) => acc + (toNum(r["Total Water Consumption per Day (L)"]) || 0), 0);
+
+            // 3. Total Cities
+            const cities = new Set(rows.map(r => r["City"]).filter(c => c));
+            const totalCities = cities.size;
+
+            // 4. Avg Washes/Day (Mean of "Average No. of Vehicles Washed Per Day")
+            const totalWashes = rows.reduce((acc, r) => acc + (toNum(r["Average No. of Vehicles Washed Per Day"]) || 0), 0);
+            const avgWashes = totalCenters ? Math.round(totalWashes / totalCenters) : 0;
+
+            // Update DOM
+            document.getElementById('t-centers').innerText = totalCenters;
+            document.getElementById('t-water').innerText = totalWater.toLocaleString();
+            document.getElementById('t-cities').innerText = totalCities;
+            document.getElementById('t-washes').innerText = avgWashes;
+        }
+
+        // --------------------------------------------------------
+        // Main
+        // --------------------------------------------------------
+        (async () => {
+            try {
+                // Pointing to the local file
+                const rows = await loadCSV("./vehicle_wash_data.csv");
+
+                renderTickers(rows);
+
+                pieCity(rows, "c1");
+                pieOwnership(rows, "c2");
+                stackedOwnershipByCity(rows, "c3");
+                groupedStackedMethodByCity(rows, "c4");
+                groupedVehicleTypeByCity(rows, "c5");
+                pieVehicleTypeOverall(rows, "c6");
+                sunburstEquipmentByCity(rows, "c7");
+                columnEquipmentOverall(rows, "c8");
+                columnPrimaryWaterOverall(rows, "c9");
+                groupedPrimaryWaterByCity(rows, "c10");
+                barTotalAvgWashesByCity(rows, "c11");
+                columnMeanWashesExcludeZeros(rows, "c12");
+                divergingAvgWaterByCity(rows, "c13");
+                columnTotalWaterPerDayByCity(rows, "c14");
+                columnDisposalOverall(rows, "c15");
+                donutTreatmentDone(rows, "c16");
+                barhStackedTreatmentTypeByCity(rows, "c17");
+
+                // Position menu buttons to corner for c6 and c7 cards (use their closest .card)
+                setTimeout(() => {
+                    ['c6', 'c7'].forEach(id => {
+                        const el = document.getElementById(id);
+                        const card = el ? el.closest('.card') : null;
+                        if (!card) return;
+                        card.style.overflow = 'visible';
+
+                        // Ensure chart SVG container allows absolute children
+                        const svg = card.querySelector('svg');
+                        if (svg && svg.parentElement) {
+                            const svgParent = svg.parentElement;
+                            svgParent.style.position = 'relative';
+                            svgParent.style.overflow = 'visible';
+                        }
+
+                        // Reposition any HTML buttons inside this card
+                        const allButtons = card.querySelectorAll('button');
+                        allButtons.forEach(btn => {
+                            btn.style.cssText = 'position: absolute !important; top: 12px !important; right: 12px !important; z-index: 1000 !important; margin: 0 !important;';
+                        });
+
+                        // Also adjust any likely SVG/menu elements
+                        const likelyMenuEls = card.querySelectorAll('[class*="menu"], [class*="button"]');
+                        likelyMenuEls.forEach(elm => {
+                            if (elm.style) {
+                                elm.style.position = 'absolute';
+                                elm.style.top = '12px';
+                                elm.style.right = '12px';
+                                elm.style.zIndex = '1000';
+                            }
+                        });
+
+                        // If Highcharts rendered an SVG <g> button (common), translate it to the top-right of the SVG
+                        try {
+                            const svgBtn = card.querySelector('g.highcharts-contextbutton') || card.querySelector('g.highcharts-menu-button');
+                            if (svgBtn && svg) {
+                                const svgRect = svg.getBoundingClientRect();
+                                const offsetX = 12; // px from right edge
+                                const tx = Math.max(0, Math.round(svgRect.width - offsetX - 24));
+                                svgBtn.setAttribute('transform', `translate(${tx}, ${12})`);
+                            }
+                        } catch (err) {
+                            // ignore
+                        }
+                    });
+                }, 800);
+
+            } catch (e) {
+                console.error("Error loading or rendering charts:", e);
+                // Fallback for user visuals if desired, or just log
+            }
+        })();
+    </script>
+</body>
+
+</html>
